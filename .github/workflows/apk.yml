@@ -1,0 +1,64 @@
+name: APK derle
+# imza anahtari: ANDROID_KEYSTORE secret
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'app.js', 'apk/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Dosyalari hazirla
+        run: |
+          mkdir -p www
+          cp ../index.html ../app.js www/
+      - name: Paketleri kur
+        run: |
+          npm install
+          mkdir -p www/vendor
+          cp -r node_modules/@mediapipe/tasks-vision/wasm www/vendor/wasm
+          cp node_modules/@mediapipe/tasks-vision/vision_bundle.mjs www/vendor/vision_bundle.js
+          curl -fsSL -o www/vendor/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+      - name: Android projesini olustur
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android
+          npx cap sync android
+          sed -i "s/versionCode 1\b/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<application android:requestLegacyExternalStorage="true"|' $M
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.CAMERA"/><uses-feature android:name="android.hardware.camera" android:required="false"/><uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29"/><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/></manifest>|' $M
+      - name: Sabit imza anahtarini yukle
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::warning::ANDROID_KEYSTORE yok, gecici anahtar kullaniliyor"; exit 0; fi
+          mkdir -p "$HOME/.android"
+          echo "$KEY" | tr -d '[:space:]' | base64 -d > "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
+          printf '\nandroid { signingConfigs { debug { storeFile file("%s"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" } } }\n' "$HOME/.android/debug.keystore" >> android/app/build.gradle
+      - name: APK derle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Release olustur
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Efekt-Kamera.apk
+          gh release create "v${{ github.run_number }}" Efekt-Kamera.apk --title "Efekt Kamera v${{ github.run_number }}" --notes "Android APK" --latest
