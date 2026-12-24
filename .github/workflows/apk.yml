@@ -3,7 +3,7 @@ name: APK derle
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'app.js', 'apk/**', '.github/workflows/apk.yml']
+    paths: ['index.html', '*.js', 'apk/**', '.github/workflows/apk.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,7 +25,7 @@ jobs:
       - name: Dosyalari hazirla
         run: |
           mkdir -p www
-          cp ../index.html ../app.js www/
+          cp ../index.html ../*.js www/
       - name: Paketleri kur
         run: |
           npm install
@@ -33,6 +33,7 @@ jobs:
           cp -r node_modules/@mediapipe/tasks-vision/wasm www/vendor/wasm
           cp node_modules/@mediapipe/tasks-vision/vision_bundle.mjs www/vendor/vision_bundle.js
           curl -fsSL -o www/vendor/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+          curl -fsSL -o www/vendor/selfie_multiclass.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
       - name: Android projesini olustur
         run: |
           npx cap add android
