@@ -60,5 +60,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Efekt-Kamera.apk
-          gh release create "v${{ github.run_number }}" Efekt-Kamera.apk --title "Efekt Kamera v${{ github.run_number }}" --notes "Android APK" --latest
+          cp android/app/build/outputs/apk/debug/app-debug.apk CameraX.apk
+          gh release create "v${{ github.run_number }}" CameraX.apk --title "CameraX v${{ github.run_number }}" --notes "Android APK" --latest

@@ -105,7 +105,7 @@ async function savePhoto(){
     if(C?.isNativePlatform?.()){
       const F=C.Plugins.Filesystem,data=url.split(',')[1];
       try{await F.requestPermissions()}catch(e){}
-      try{await F.writeFile({path:'EfektKamera/'+name,data,directory:'DOCUMENTS',recursive:true});$('save').textContent='Belgeler/EfektKamera';}
+      try{await F.writeFile({path:'CameraX/'+name,data,directory:'DOCUMENTS',recursive:true});$('save').textContent='Belgeler/CameraX';}
       catch(e){const w=await F.writeFile({path:name,data,directory:'CACHE'});await C.Plugins.Share.share({url:w.uri})}
     }else{const a=document.createElement('a');a.href=url;a.download=name;a.click();$('save').textContent='Kaydedildi'}
   }catch(e){$('save').textContent='Kaydedilemedi'}
