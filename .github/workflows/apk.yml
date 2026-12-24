@@ -43,6 +43,16 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<application android:requestLegacyExternalStorage="true"|' $M
           sed -i 's|</manifest>|<uses-permission android:name="android.permission.CAMERA"/><uses-feature android:name="android.hardware.camera" android:required="false"/><uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29"/><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/></manifest>|' $M
+      - name: Otomatik guncellemeyi ekle
+        run: |
+          PKG=$(node -p "require('./capacitor.config.json').appId")
+          DIR=android/app/src/main/java/$(echo $PKG | tr . /)
+          for f in MainActivity Updater; do sed "s/PAKET/$PKG/" native/$f.java > $DIR/$f.java; done
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/></manifest>|' android/app/src/main/AndroidManifest.xml
+          P=android/app/src/main/assets/public
+          cp native/update.js $P/
+          printf '\n<script>window.APP_BUILD=${{ github.run_number }};window.APP_REPO="mustyck/CameraX"</script>\n<script src="update.js"></script>\n' >> $P/index.html
+
       - name: Sabit imza anahtarini yukle
         env:
           KEY: ${{ secrets.ANDROID_KEYSTORE }}
