@@ -39,5 +39,22 @@ button{font:inherit;color:#fff;border:0;background:rgba(0,0,0,.45);cursor:pointe
   <div><button id="back">Geri</button> <button id="save">Kaydet</button></div>
 </div>
 <script src="app.js" type="module"></script>
+<script>
+/* Yenilikler: kullanıcıya görünen her güncellemede listenin BAŞINA yeni kayıt ekleyin (id bir artar).
+   Görülmemiş kayıtlar açılışta bir kez gösterilir. */
+(()=>{
+const KEY='camerax.yenilik',NEWS=[{"id": 1, "date": "26 Aralık 2026", "groups": [["Yeni", ["Vampir, kurt adam ve zombi efektleri", "Kellik, uzun burun, uzun yüz ve mağara ikilisi", "Daha gerçekçi dokulu yüz maskeleri"]]]}];
+let seen;try{seen=+localStorage.getItem(KEY)||0}catch(e){return}
+const list=NEWS.filter(n=>n.id>seen);if(!list.length)return;
+const el=(t,css,txt)=>{const e=document.createElement(t);e.style.cssText=css;if(txt)e.textContent=txt;return e};
+const back=el('div','position:fixed;inset:0;z-index:2147483000;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;font:14px/1.45 system-ui,sans-serif;touch-action:pan-y');
+const box=el('div','background:#fff;color:#111;border-radius:16px;padding:18px;width:100%;max-width:360px;max-height:100%;overflow:auto;text-align:left;box-sizing:border-box');
+box.id='yenilikler';box.append(el('h3','margin:0 0 8px;font-size:18px;color:#111','Yenilikler'));
+list.forEach(n=>{box.append(el('p','margin:0 0 8px;color:#666',n.date));n.groups.forEach(([t,items])=>{const u=el('ul','margin:4px 0 12px;padding-left:18px');items.forEach(x=>u.append(el('li','margin-bottom:4px;list-style:disc',x)));box.append(el('b','',t),u)})});
+const ok=el('button','display:block;margin-left:auto;border:0;border-radius:24px;padding:11px 22px;background:#2563eb;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer','Anladım');
+ok.onclick=()=>{try{localStorage.setItem(KEY,NEWS[0].id)}catch(e){}back.remove()};
+box.append(ok);back.append(box);document.body.append(back);
+})();
+</script>
 </body>
 </html>
